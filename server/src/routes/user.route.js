@@ -1,27 +1,21 @@
 import { Router } from 'express'
+import user_model from '../models/user.model.js'
 import auth_middleware from '../middlewares/auth.middleware.js'
 
 const router = Router()
 
-router.get('/', auth_middleware, (req, res) => {
-    res.json([
-        {
-            id : 1,
-            email : 'pidor@mail.ru'
-        },
-        {
-            id : 2,
-            email : 'gay@mail.ru'
-        },
-        {
-            id : 3,
-            email : 'shluha@mail.ru'
-        },
-        {
-            id : 4,
-            email : 'idiot@mail.ru'
-        },
-    ])
+router.get('/', auth_middleware, async (req, res) => {
+    try {
+        const users = await user_model.find()
+        
+        res.json({ users })
+    } catch (e) {
+        console.error(e)
+
+        res.status(500).json({
+            message : 'ошибка сервера'
+        })
+    }
 })
 
 export default router

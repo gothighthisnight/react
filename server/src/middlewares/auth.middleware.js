@@ -17,7 +17,7 @@ const auth_middleware = (req, res, next) => {
 
         console.log(payload)
         
-        req.user = payload
+        req.admin = payload
 
         next()
     } catch (e) {

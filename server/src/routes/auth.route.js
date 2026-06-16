@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import bcrypt from 'bcrypt'
-import user_model from '../models/user.model.js'
+import admin_model from '../models/admin.model.js'
 import jwt from 'jsonwebtoken'
 import auth_middleware from '../middlewares/auth.middleware.js'
 
@@ -10,7 +10,7 @@ router.post('/register', async (req, res) => {
     try {
         const { email, password } = req.body
 
-        const exists = await user_model.findOne({ email })
+        const exists = await admin_model.findOne({ email })
 
         if (exists) {
             return res.status(400).json({
@@ -20,13 +20,13 @@ router.post('/register', async (req, res) => {
 
         const password_hash = await bcrypt.hash(password, 10)
 
-        const user = await user_model.create({
+        const admin = await admin_model.create({
             email, password_hash
         })
 
         res.json({
-            id : user._id,
-            email : user.email
+            id : admin._id,
+            email : admin.email
         })
     } catch (e) {
         console.error(e)
@@ -41,15 +41,15 @@ router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body
 
-        const user = await user_model.findOne({ email })
+        const admin = await admin_model.findOne({ email })
 
-        if (!user) {
+        if (!admin) {
             return res.status(404).json({
                 message : 'пользователя не существует'
             })
         }
 
-        const password_hash_compare = await bcrypt.compare(password, user.password_hash)
+        const password_hash_compare = await bcrypt.compare(password, admin.password_hash)
 
         if (!password_hash_compare) {
             return res.status(400).json({
@@ -58,7 +58,7 @@ router.post('/login', async (req, res) => {
         }
 
         const token = jwt.sign(
-            { id : user._id, email : user.email },
+            { id : admin._id, email : admin.email },
             process.env['JWT_SECRET'],
             { expiresIn : '7d' }
         )
@@ -86,14 +86,10 @@ router.post('/login', async (req, res) => {
 
 router.get('/me', async (req, res) => {
     try {
-        console.log('123')
-        console.log(req.cookies)
-
         res.json({
             cookies : req.cookies
         })
     } catch (e) {
-        console.log('456')
         console.error(e)
 
         res.status(500).json({
@@ -104,7 +100,7 @@ router.get('/me', async (req, res) => {
 
 router.get('/profile', auth_middleware, async (req, res) => {
     res.json({
-        user : req.user
+        admin : req.admin
     })
 })
 

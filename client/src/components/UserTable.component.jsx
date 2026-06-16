@@ -12,7 +12,7 @@ function UserTable () {
 
         const data = await response.json()
 
-        setUsers(data)
+        setUsers(data.users)
     }
 
     return (
@@ -20,8 +20,10 @@ function UserTable () {
             <h2>Пользователи</h2>
 
             {users.map(user => (
-                <div key={user.id}>
-                    {user.email}
+                <div key={user._id}>
+                    <p>ID {user.id} ({user.is_active ? 'активен' : 'неактивен'})
+                    Баланс: {user.balance} р.
+                    Роль: {user.role}</p>
                 </div>
             ))}
         </div>

@@ -1,6 +1,8 @@
-import { model, Schema } from 'mongoose'
+import { Schema, model } from 'mongoose'
 
 export default model('user', new Schema({
-    email : { type : String, required : true, unique : true },
-    password_hash : { type : String, required : true }
+    id : { type : Number, required : true, unique : true },
+    is_active : { type : Boolean, default : false },
+    role : { type : String, enum : ['user', 'admin'], default : 'user' },
+    balance : { type : Number, default : 0 }
 }, { timestamps : true }))

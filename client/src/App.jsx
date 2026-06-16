@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import LoginForm from "./components/LoginForm.component";
+import RegistrationForm from "./components/RegistrationForm.component"
 import UserTable from "./components/UserTable.component";
 
 function App() {
-    const [ user, setUser ] = useState(null)
+    const [ admin, setAdmin ] = useState(null)
     const [ loading, setLoading ] = useState(true)
 
     useEffect(() => {
@@ -15,16 +16,16 @@ function App() {
             const res = await fetch('http://localhost:5000/auth/profile', { credentials : 'include' })
 
             if (!res.ok) {
-                setUser(null)
+                setAdmin(null)
                 return
             }
 
             const data = await res.json()
             
-            setUser(data.user)
+            setAdmin(data.admin)
         } catch (e) {
             console.error(e)
-            setUser(null)
+            setAdmin(null)
         } finally {
             setLoading(false)
         }
@@ -34,9 +35,12 @@ function App() {
         return <h1>Загрузка...</h1>
     }
 
-    if (!user) {
+    if (!admin) {
         return (
-            <LoginForm onLogin={checkAuth} />
+            <div>
+                <LoginForm onLogin={checkAuth} />
+                <RegistrationForm onRegistration={checkAuth}/>
+            </div>
         )
     }
 
@@ -46,14 +50,14 @@ function App() {
             credentials : 'include'
         })
 
-        setUser(null)
+        setAdmin(null)
     }
 
     return (
         <div>
             <h1>Админ панель</h1>
-            <p>email: {user.email}</p>
-            <p>id: {user.id}</p>
+            <p>email: {admin.email}</p>
+            <p>id: {admin.id}</p>
             <button onClick={logout}>выйти</button>
 
             <p>-------------------</p>
